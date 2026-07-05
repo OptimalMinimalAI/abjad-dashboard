@@ -1,6 +1,6 @@
 import type { EntryInput, LexiconEntry } from './types'
 
-const HEADERS = ['arabic', 'translit', 'root', 'notes', 'mashriqi', 'maghribi', 'rootMashriqi', 'rootMaghribi', 'createdAt'] as const
+const HEADERS = ['arabic', 'translit', 'root', 'english', 'notes', 'mashriqi', 'maghribi', 'rootMashriqi', 'rootMaghribi', 'createdAt'] as const
 
 function escapeCell(value: string): string {
   if (/[",\n\r]/.test(value)) return `"${value.replace(/"/g, '""')}"`
@@ -10,7 +10,7 @@ function escapeCell(value: string): string {
 export function toCsv(entries: LexiconEntry[]): string {
   const rows = entries.map((e) =>
     [
-      e.arabic, e.translit ?? '', e.root ?? '', e.notes ?? '',
+      e.arabic, e.translit ?? '', e.root ?? '', e.english ?? '', e.notes ?? '',
       String(e.mashriqi), String(e.maghribi),
       e.rootMashriqi != null ? String(e.rootMashriqi) : '',
       e.rootMaghribi != null ? String(e.rootMaghribi) : '',
@@ -62,7 +62,8 @@ export function fromCsv(text: string): EntryInput[] {
     arabic: hasHeader ? first.indexOf('arabic') : 0,
     translit: hasHeader ? first.indexOf('translit') : 1,
     root: hasHeader ? first.indexOf('root') : 2,
-    notes: hasHeader ? first.indexOf('notes') : 3,
+    english: hasHeader ? first.indexOf('english') : 3,
+    notes: hasHeader ? first.indexOf('notes') : 4,
   }
   const dataRows = hasHeader ? rows.slice(1) : rows
   return dataRows
@@ -70,6 +71,7 @@ export function fromCsv(text: string): EntryInput[] {
       arabic: idx.arabic >= 0 ? (r[idx.arabic] ?? '').trim() : '',
       translit: idx.translit >= 0 ? (r[idx.translit] ?? '').trim() : '',
       root: idx.root >= 0 ? (r[idx.root] ?? '').trim() : '',
+      english: idx.english >= 0 ? (r[idx.english] ?? '').trim() : '',
       notes: idx.notes >= 0 ? (r[idx.notes] ?? '').trim() : '',
     }))
     .filter((e) => e.arabic !== '')

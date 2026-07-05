@@ -48,7 +48,7 @@ export function LexiconView({
     const result = entries.filter((e) => {
       if (filter?.ids && !filter.ids.includes(e.id)) return false
       if (q) {
-        const haystack = `${e.arabic} ${e.translit ?? ''} ${e.root ?? ''} ${e.notes ?? ''}`.toLowerCase()
+        const haystack = `${e.arabic} ${e.translit ?? ''} ${e.root ?? ''} ${e.english ?? ''} ${e.notes ?? ''}`.toLowerCase()
         if (!haystack.includes(q)) return false
       }
       return inRange(e.mashriqi, mashRange) && inRange(e.maghribi, maghRange)
@@ -151,6 +151,7 @@ export function LexiconView({
             <thead className="bg-parchment-100 text-left text-xs uppercase tracking-wider text-ink-400 dark:bg-ink-900">
               <tr>
                 <th className="px-4 py-3">Word</th>
+                <th className="px-4 py-3">English</th>
                 <th className="px-4 py-3">Root</th>
                 <th className="tabular-nums px-4 py-3 text-right">Mashriqi</th>
                 <th className="tabular-nums px-4 py-3 text-right">Maghribi</th>
@@ -185,6 +186,7 @@ export function LexiconView({
                     <ArabicText text={e.arabic} className="text-xl" />
                     {e.translit && <div className="text-xs text-ink-400">{e.translit}</div>}
                   </td>
+                  <td className="max-w-40 px-4 py-2">{e.english ?? <span className="text-ink-400">—</span>}</td>
                   <td className="px-4 py-2">{e.root && <ArabicText text={e.root} className="text-lg" />}</td>
                   <td className="tabular-nums px-4 py-2 text-right font-semibold text-gold-600 dark:text-gold-300">
                     {e.mashriqi.toLocaleString()}
@@ -309,12 +311,13 @@ function EditDialog({
   onClose,
 }: {
   entry: LexiconEntry
-  onSave: (input: { arabic: string; translit?: string; root?: string; notes?: string }) => void
+  onSave: (input: { arabic: string; translit?: string; root?: string; english?: string; notes?: string }) => void
   onClose: () => void
 }) {
   const [arabic, setArabic] = useState(entry.arabic)
   const [translit, setTranslit] = useState(entry.translit ?? '')
   const [root, setRoot] = useState(entry.root ?? '')
+  const [english, setEnglish] = useState(entry.english ?? '')
   const [notes, setNotes] = useState(entry.notes ?? '')
 
   return (
@@ -323,6 +326,7 @@ function EditDialog({
         <Field label="Arabic" value={arabic} onChange={setArabic} dir="rtl" arabic />
         <Field label="Transliteration" value={translit} onChange={setTranslit} />
         <Field label="Root" value={root} onChange={setRoot} dir="rtl" arabic />
+        <Field label="English meaning" value={english} onChange={setEnglish} />
         <Field label="Notes" value={notes} onChange={setNotes} />
         <p className="text-xs text-ink-400">Values are recomputed from the Arabic text on save.</p>
         <div className="flex justify-end gap-2 pt-2">
@@ -330,7 +334,7 @@ function EditDialog({
             Cancel
           </button>
           <button
-            onClick={() => arabic.trim() && onSave({ arabic, translit, root, notes })}
+            onClick={() => arabic.trim() && onSave({ arabic, translit, root, english, notes })}
             className="rounded-lg bg-gold-500 px-4 py-2 text-sm font-medium text-ink-950 hover:bg-gold-400"
           >
             Save changes

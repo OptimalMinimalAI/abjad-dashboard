@@ -6,6 +6,8 @@ export interface LexiconEntry {
   arabic: string
   translit?: string
   root?: string
+  /** User-entered English meaning/gloss. */
+  english?: string
   notes?: string
   mashriqi: number
   maghribi: number
@@ -20,5 +22,6 @@ export interface EntryInput {
   arabic: string
   translit?: string
   root?: string
+  english?: string
   notes?: string
 }

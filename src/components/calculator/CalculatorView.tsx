@@ -11,6 +11,7 @@ export function CalculatorView() {
   const [input, setInput] = useState('')
   const [arabicOverride, setArabicOverride] = useState<string | null>(null)
   const [rootInput, setRootInput] = useState('')
+  const [english, setEnglish] = useState('')
   const [notes, setNotes] = useState('')
   const [saved, setSaved] = useState(false)
 
@@ -38,6 +39,7 @@ export function CalculatorView() {
       arabic,
       translit: isLatin ? input.trim() : undefined,
       root: rootArabic.trim() || undefined,
+      english: english.trim() || undefined,
       notes: notes.trim() || undefined,
     })
     setSaved(true)
@@ -121,6 +123,17 @@ export function CalculatorView() {
           </section>
 
           <section className="flex flex-wrap items-end gap-3">
+            <div className="grow">
+              <label htmlFor="calc-english" className="mb-1 block text-sm font-medium text-ink-400">
+                English meaning (optional)
+              </label>
+              <input
+                id="calc-english"
+                value={english}
+                onChange={(e) => setEnglish(e.target.value)}
+                className="w-full rounded-lg border border-parchment-200 bg-white px-3 py-2 outline-none focus:ring-2 focus:ring-gold-500/60 dark:border-ink-700 dark:bg-ink-900"
+              />
+            </div>
             <div className="grow">
               <label htmlFor="calc-notes" className="mb-1 block text-sm font-medium text-ink-400">
                 Notes (optional)

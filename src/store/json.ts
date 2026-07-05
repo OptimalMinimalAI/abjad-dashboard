@@ -15,6 +15,7 @@ export function fromJson(text: string): EntryInput[] {
       arabic: typeof e.arabic === 'string' ? e.arabic : '',
       translit: typeof e.translit === 'string' ? e.translit : undefined,
       root: typeof e.root === 'string' ? e.root : undefined,
+      english: typeof e.english === 'string' ? e.english : undefined,
       notes: typeof e.notes === 'string' ? e.notes : undefined,
     }))
     .filter((e) => e.arabic.trim() !== '')
