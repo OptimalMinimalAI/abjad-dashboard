@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildCounts, countRoot, countWord, type QuranCounts } from './counts'
 import { QuranSearch } from './search'
-import type { QuranData } from './data'
+import { TOKEN_STRIDE, type QuranData } from './data'
 
 let data: QuranData
 let counts: QuranCounts
@@ -37,7 +37,7 @@ describe('quran occurrence counts', () => {
     expect(rootIdx).toBeGreaterThanOrEqual(0)
     let direct = 0
     for (const flat of data.tokens) {
-      for (let i = 0; i < flat.length; i += 3) if (flat[i] === rootIdx) direct++
+      for (let i = 0; i < flat.length; i += TOKEN_STRIDE) if (flat[i] === rootIdx) direct++
     }
     expect(countRoot(counts, 'رحم')).toBe(direct)
     expect(direct).toBeGreaterThan(300)

@@ -10,14 +10,21 @@ export interface QuranData {
   lemmas: string[]
   /** Corpus part-of-speech codes (N, V, PN, ADJ, …). */
   tags: string[]
-  /** Per verse: flat [rootIdx, lemmaIdx, tagIdx] triples per token, -1 = absent. */
+  /** Corpus-derived word-by-word English glosses. */
+  glosses: string[]
+  /** Per verse: flat [rootIdx, lemmaIdx, tagIdx, glossIdx] quads per token, -1 = absent. */
   tokens: number[][]
 }
+
+/** Values per token in QuranData.tokens. */
+export const TOKEN_STRIDE = 4
 
 export interface TokenMorphology {
   root: string | null
   lemma: string | null
   tag: string | null
+  /** Word-by-word English gloss. */
+  gloss: string | null
 }
 
 function cachedFetch<T>(file: string): () => Promise<T> {
@@ -53,7 +60,7 @@ export function verseRef(data: QuranData, verseIdx: number): { chapter: number; 
 
 export function tokenMorphology(data: QuranData, verseIdx: number, tokenIdx: number): TokenMorphology {
   const flat = data.tokens[verseIdx]
-  const base = tokenIdx * 3
+  const base = tokenIdx * TOKEN_STRIDE
   const at = (offset: number, table: string[]): string | null => {
     const id = flat?.[base + offset] ?? -1
     return id >= 0 ? table[id] : null
@@ -62,5 +69,6 @@ export function tokenMorphology(data: QuranData, verseIdx: number, tokenIdx: num
     root: at(0, data.roots),
     lemma: at(1, data.lemmas),
     tag: at(2, data.tags),
+    gloss: at(3, data.glosses),
   }
 }

@@ -181,6 +181,7 @@ function HitCard({
     add({
       arabic: hit.token,
       root: hit.root ?? undefined,
+      english: hit.gloss ?? undefined,
       notes: `Qur'an ${hit.chapter}:${hit.verse}${hit.lemma ? ` · lemma ${hit.lemma}` : ''}${hit.tag ? ` · ${hit.tag}` : ''}`,
     })
     setSaved(true)
@@ -198,6 +199,7 @@ function HitCard({
         <span className="tabular-nums">
           verse {verseCalc.mashriqi.toLocaleString()} / {verseCalc.maghribi.toLocaleString()}
         </span>
+        {hit.gloss && <span className="font-medium text-ink-600 dark:text-ink-200">“{hit.gloss}”</span>}
         {hit.tag && <span>{hit.tag}</span>}
         {hit.lemma && (
           <span>

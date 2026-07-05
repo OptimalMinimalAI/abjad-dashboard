@@ -75,6 +75,10 @@ This repository redistributes two scholarly datasets, **verbatim**, in
 - **English translation** — Marmaduke Pickthall, *The Meaning of the Glorious
   Koran* (1930, public domain), as distributed by
   [Tanzil](https://tanzil.net/trans/).
+- **Word-by-word English glosses** — derived from the
+  [Quranic Arabic Corpus](https://corpus.quran.com) word-by-word translation
+  (GNU General Public License), vendored as per-sura JSON in
+  `data/vendor/quran-wbw-en/`.
 
 `public/quran-data.json` is a machine-derived combination of the two, produced
 by `scripts/build-quran-data.mjs`, which validates token-level alignment

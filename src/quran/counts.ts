@@ -1,5 +1,5 @@
 import { toSkeleton } from './search'
-import type { QuranData } from './data'
+import { TOKEN_STRIDE, type QuranData } from './data'
 
 export interface QuranCounts {
   /** Occurrences per normalized word skeleton across all 77,881 tokens. */
@@ -18,7 +18,7 @@ export function buildCounts(data: QuranData): QuranCounts {
       const skeleton = toSkeleton(words[tokenIdx])
       if (skeleton === '') continue
       bySkeleton.set(skeleton, (bySkeleton.get(skeleton) ?? 0) + 1)
-      const rootId = flat?.[tokenIdx * 3] ?? -1
+      const rootId = flat?.[tokenIdx * TOKEN_STRIDE] ?? -1
       if (rootId >= 0) {
         const root = data.roots[rootId]
         byRoot.set(root, (byRoot.get(root) ?? 0) + 1)

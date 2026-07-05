@@ -7,9 +7,10 @@
  *   version             1
  *   chapterVerseCounts  number[114] — derive chapter:verse from a flat verse index
  *   verses              string[6236] — Uthmani text, verbatim
- *   roots, lemmas, tags interned string tables (Arabic; tags are corpus POS codes)
- *   tokens              per verse: flat number[] of [rootIdx, lemmaIdx, tagIdx]
- *                       triples per whitespace token, -1 where absent
+ *   roots, lemmas, tags, glosses — interned string tables (tags are corpus POS
+ *                       codes; glosses are corpus-derived word-by-word English)
+ *   tokens              per verse: flat number[] of [rootIdx, lemmaIdx, tagIdx,
+ *                       glossIdx] quads per whitespace token, -1 where absent
  *
  * Run: npm run data
  */
@@ -51,6 +52,14 @@ for (const line of morphText.split('\n')) {
   const tokens = byVerse.get(key)
   if (!tokens.has(tokenNum)) tokens.set(tokenNum, [])
   tokens.get(tokenNum).push({ form, tag, features: features?.trim() ?? '' })
+}
+
+// ---- Word-by-word English glosses (corpus-derived) ---------------------------
+// data/vendor/quran-wbw-en/{sura}.json: { "<verse>": [gloss per corpus token] }
+const glossByVerse = new Map() // "c:v" -> string[]
+for (let s = 1; s <= 114; s++) {
+  const file = JSON.parse(readFileSync(join(root, `data/vendor/quran-wbw-en/${s}.json`), 'utf8'))
+  for (const [v, arr] of Object.entries(file)) glossByVerse.set(`${s}:${v}`, arr)
 }
 
 // Consonantal skeleton for alignment comparison: drop all combining marks
@@ -95,6 +104,7 @@ const intern = () => {
 const roots = intern()
 const lemmas = intern()
 const tags = intern()
+const glosses = intern()
 
 const chapterVerseCounts = new Array(114).fill(0)
 const outVerses = []
@@ -117,8 +127,15 @@ for (const { chapter, verse, text } of verses) {
     }
   })
 
-  // morph per text token (null = no corpus counterpart, e.g. prepended basmala)
+  // Word-by-word glosses are indexed by corpus token, same as `corpus` above.
+  const verseGlosses = glossByVerse.get(`${chapter}:${verse}`) ?? []
+  if (verseGlosses.length !== corpus.length) {
+    mismatches.push(`${chapter}:${verse}: ${verseGlosses.length} glosses vs ${corpus.length} corpus tokens`)
+  }
+
+  // morph/gloss per text token (null = no corpus counterpart, e.g. prepended basmala)
   const perToken = new Array(textTokens.length).fill(null)
+  const perTokenGloss = new Array(textTokens.length).fill(null)
 
   // Tanzil prepends the basmala to verse 1 of every sura except 1 and 9;
   // the corpus does not count those four tokens.
@@ -133,15 +150,17 @@ for (const { chapter, verse, text } of verses) {
     const tokenSkel = skeleton(textTokens[i])
     if (corpus[j].skeleton === tokenSkel) {
       perToken[i] = corpus[j].morph
+      perTokenGloss[i] = verseGlosses[j] ?? null
       i++; j++
     } else if (
       i + 1 < textTokens.length &&
       corpus[j].skeleton === tokenSkel + skeleton(textTokens[i + 1])
     ) {
       // One corpus token spanning two written words (e.g. 2:181 بَعْدَ مَا):
-      // both text tokens receive the same morphology.
+      // both text tokens receive the same morphology; gloss goes on the first.
       perToken[i] = corpus[j].morph
       perToken[i + 1] = corpus[j].morph
+      perTokenGloss[i] = verseGlosses[j] ?? null
       i += 2; j++
     } else {
       aligned = false
@@ -154,11 +173,13 @@ for (const { chapter, verse, text } of verses) {
   }
 
   const flat = []
-  for (const morph of perToken) {
+  for (let t = 0; t < perToken.length; t++) {
+    const morph = perToken[t]
     flat.push(
       roots.id(morph?.root ?? null),
       lemmas.id(morph?.lemma ?? null),
       tags.id(morph?.tag ?? null),
+      glosses.id(perTokenGloss[t]),
     )
     tokenTotal++
   }
@@ -168,7 +189,7 @@ for (const { chapter, verse, text } of verses) {
 console.log(`verses: ${outVerses.length}`)
 console.log(`tokens: ${tokenTotal}`)
 console.log(`morphology segments: ${segmentCount}`)
-console.log(`roots: ${roots.list.length}, lemmas: ${lemmas.list.length}, tags: ${tags.list.length}`)
+console.log(`roots: ${roots.list.length}, lemmas: ${lemmas.list.length}, tags: ${tags.list.length}, glosses: ${glosses.list.length}`)
 
 if (mismatches.length > 0) {
   console.error(`ALIGNMENT MISMATCHES (${mismatches.length}):`)
@@ -181,12 +202,13 @@ if (outVerses.length !== 6236) {
 }
 
 const data = {
-  version: 1,
+  version: 2,
   chapterVerseCounts,
   verses: outVerses,
   roots: roots.list,
   lemmas: lemmas.list,
   tags: tags.list,
+  glosses: glosses.list,
   tokens: outTokens,
 }
 mkdirSync(join(root, 'public'), { recursive: true })

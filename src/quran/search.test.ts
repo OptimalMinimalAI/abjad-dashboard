@@ -66,7 +66,15 @@ describe('QuranSearch', () => {
     const verseIdx = 7
     const words = data.verses[verseIdx].split(/\s+/)
     expect(words.length).toBe(5)
-    expect(data.tokens[verseIdx].slice(0, 3)).toEqual([-1, -1, -1])
+    expect(data.tokens[verseIdx].slice(0, 4)).toEqual([-1, -1, -1, -1])
+  })
+
+  it('word-by-word English gloss is populated', () => {
+    const hits = search.search('الرحمن', 'exact')
+    expect(hits[0].chapter).toBe(1)
+    expect(hits[0].gloss).toContain('Gracious')
+    // Tanzil-prepended basmala tokens (e.g. start of 2:1) have no gloss
+    expect(data.tokens[7].slice(0, 4)).toEqual([-1, -1, -1, -1])
   })
 
   it('lemma and POS tag are populated', () => {
