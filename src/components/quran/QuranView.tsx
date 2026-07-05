@@ -4,7 +4,7 @@ import { calculate } from '../../engine/calculate'
 import { containsArabic } from '../../engine/normalize'
 import { transliterate } from '../../engine/transliterate'
 import { useLexicon } from '../../store/lexicon'
-import { loadQuranData, type QuranData } from '../../quran/data'
+import { loadQuranData, loadTranslation, type QuranData } from '../../quran/data'
 import { QuranSearch, type QuranHit, type SearchMode } from '../../quran/search'
 import { ArabicText } from '../shared'
 
@@ -12,6 +12,8 @@ const PAGE = 50
 
 export function QuranView() {
   const [data, setData] = useState<QuranData | null>(null)
+  const [translation, setTranslation] = useState<string[] | null>(null)
+  const [showTranslation, setShowTranslation] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [input, setInput] = useState('')
   const [arabicOverride, setArabicOverride] = useState<string | null>(null)
@@ -23,6 +25,11 @@ export function QuranView() {
     loadQuranData().then(
       (d) => !cancelled && setData(d),
       (e) => !cancelled && setError(e instanceof Error ? e.message : 'Failed to load Quran data'),
+    )
+    // Translation is an enhancement — a failed load never blocks search.
+    loadTranslation().then(
+      (t) => !cancelled && setTranslation(t),
+      () => {},
     )
     return () => {
       cancelled = true
@@ -112,14 +119,32 @@ export function QuranView() {
       </div>
 
       {arabic.trim() !== '' && (
-        <p className="text-sm text-ink-400">
-          {hits.length.toLocaleString()} {hits.length === 1 ? 'match' : 'matches'}
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-ink-400">
+            {hits.length.toLocaleString()} {hits.length === 1 ? 'match' : 'matches'}
+          </p>
+          {translation && (
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-400">
+              <input
+                type="checkbox"
+                checked={showTranslation}
+                onChange={(e) => setShowTranslation(e.target.checked)}
+                className="accent-gold-500"
+              />
+              English translation (Pickthall)
+            </label>
+          )}
+        </div>
       )}
 
       <div className="space-y-4">
         {hits.slice(0, limit).map((hit) => (
-          <HitCard key={`${hit.verseIdx}-${hit.tokenIdx}`} hit={hit} data={data} />
+          <HitCard
+            key={`${hit.verseIdx}-${hit.tokenIdx}`}
+            hit={hit}
+            data={data}
+            translation={showTranslation ? translation?.[hit.verseIdx] : undefined}
+          />
         ))}
       </div>
 
@@ -135,7 +160,15 @@ export function QuranView() {
   )
 }
 
-function HitCard({ hit, data }: { hit: QuranHit; data: QuranData }) {
+function HitCard({
+  hit,
+  data,
+  translation,
+}: {
+  hit: QuranHit
+  data: QuranData
+  translation?: string
+}) {
   const { add } = useLexicon()
   const [saved, setSaved] = useState(false)
   const verseText = data.verses[hit.verseIdx]
@@ -184,6 +217,12 @@ function HitCard({ hit, data }: { hit: QuranHit; data: QuranData }) {
           </span>
         ))}
       </p>
+
+      {translation && (
+        <p className="mt-2 border-t border-parchment-200 pt-2 text-sm italic text-ink-400 dark:border-ink-800">
+          {translation}
+        </p>
+      )}
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
         {hit.root && rootCalc && (

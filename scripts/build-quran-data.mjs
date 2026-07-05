@@ -193,3 +193,27 @@ mkdirSync(join(root, 'public'), { recursive: true })
 const json = JSON.stringify(data)
 writeFileSync(join(root, 'public/quran-data.json'), json)
 console.log(`wrote public/quran-data.json (${(json.length / 1024 / 1024).toFixed(2)} MB)`)
+
+// ---- English translation (Tanzil, Pickthall — public domain) ----------------
+const transText = readFileSync(join(root, 'data/vendor/en.pickthall.txt'), 'utf8')
+const translations = []
+for (const line of transText.split('\n')) {
+  const trimmed = line.trim()
+  if (!trimmed || trimmed.startsWith('#')) continue
+  const [c, v, text] = trimmed.split('|')
+  if (!text) continue
+  translations.push({ chapter: Number(c), verse: Number(v), text })
+}
+if (translations.length !== verses.length) {
+  console.error(`Translation verse count ${translations.length} != ${verses.length}`)
+  process.exit(1)
+}
+for (let i = 0; i < verses.length; i++) {
+  if (translations[i].chapter !== verses[i].chapter || translations[i].verse !== verses[i].verse) {
+    console.error(`Translation order mismatch at index ${i}`)
+    process.exit(1)
+  }
+}
+const enJson = JSON.stringify(translations.map((t) => t.text))
+writeFileSync(join(root, 'public/quran-en.json'), enJson)
+console.log(`wrote public/quran-en.json (${(enJson.length / 1024 / 1024).toFixed(2)} MB)`)

@@ -72,6 +72,9 @@ This repository redistributes two scholarly datasets, **verbatim**, in
 - **Morphological annotation** (roots, lemmas, POS) — from the
   [Quranic Arabic Corpus](https://corpus.quran.com) (Kais Dukes,
   version 0.4), distributed under the GNU General Public License.
+- **English translation** — Marmaduke Pickthall, *The Meaning of the Glorious
+  Koran* (1930, public domain), as distributed by
+  [Tanzil](https://tanzil.net/trans/).
 
 `public/quran-data.json` is a machine-derived combination of the two, produced
 by `scripts/build-quran-data.mjs`, which validates token-level alignment

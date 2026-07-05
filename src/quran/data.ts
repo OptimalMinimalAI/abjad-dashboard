@@ -20,20 +20,26 @@ export interface TokenMorphology {
   tag: string | null
 }
 
-let cache: Promise<QuranData> | null = null
-
-export function loadQuranData(): Promise<QuranData> {
-  if (!cache) {
-    cache = fetch(`${import.meta.env.BASE_URL}quran-data.json`).then((res) => {
-      if (!res.ok) throw new Error(`Failed to load Quran data (HTTP ${res.status})`)
-      return res.json() as Promise<QuranData>
-    })
-    cache.catch(() => {
-      cache = null // allow retry after a failed fetch
-    })
+function cachedFetch<T>(file: string): () => Promise<T> {
+  let cache: Promise<T> | null = null
+  return () => {
+    if (!cache) {
+      cache = fetch(`${import.meta.env.BASE_URL}${file}`).then((res) => {
+        if (!res.ok) throw new Error(`Failed to load ${file} (HTTP ${res.status})`)
+        return res.json() as Promise<T>
+      })
+      cache.catch(() => {
+        cache = null // allow retry after a failed fetch
+      })
+    }
+    return cache
   }
-  return cache
 }
+
+export const loadQuranData = cachedFetch<QuranData>('quran-data.json')
+
+/** English translation (Pickthall), one string per verse, flat-verse-indexed. */
+export const loadTranslation = cachedFetch<string[]>('quran-en.json')
 
 /** Flat verse index → human chapter:verse reference. */
 export function verseRef(data: QuranData, verseIdx: number): { chapter: number; verse: number } {

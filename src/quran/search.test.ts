@@ -23,6 +23,14 @@ describe('quran data integrity', () => {
     expect(data.chapterVerseCounts[0]).toBe(7) // al-Fatiha
   })
 
+  it('translation file aligns with verses', () => {
+    const here = dirname(fileURLToPath(import.meta.url))
+    const en: string[] = JSON.parse(readFileSync(join(here, '../../public/quran-en.json'), 'utf8'))
+    expect(en).toHaveLength(6236)
+    expect(en[0]).toContain('Beneficent') // Pickthall 1:1
+    expect(en[6235].length).toBeGreaterThan(0)
+  })
+
   it('verseRef maps flat indices to chapter:verse', () => {
     expect(verseRef(data, 0)).toEqual({ chapter: 1, verse: 1 })
     expect(verseRef(data, 7)).toEqual({ chapter: 2, verse: 1 })
