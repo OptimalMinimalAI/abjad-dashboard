@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from 'react'
 import { Download, FileJson, Pencil, Search, Trash2, Upload, X } from 'lucide-react'
 import { useLexicon } from '../../store/lexicon'
 import type { LexiconEntry } from '../../store/types'
+import { useQuranCounts } from '../../quran/useQuranCounts'
+import { countRoot, countWord, type QuranCounts } from '../../quran/counts'
 import { fromCsv, toCsv } from '../../store/csv'
 import { downloadFile, fromJson, toJson } from '../../store/json'
 import { ArabicText } from '../shared'
@@ -31,6 +33,7 @@ export function LexiconView({
   onClearFilter: () => void
 }) {
   const { entries, update, remove, addMany } = useLexicon()
+  const quranCounts = useQuranCounts()
   const [query, setQuery] = useState('')
   const [mashRange, setMashRange] = useState<Range>({ min: '', max: '' })
   const [maghRange, setMaghRange] = useState<Range>({ min: '', max: '' })
@@ -146,6 +149,7 @@ export function LexiconView({
                 <th className="tabular-nums px-4 py-3 text-right">Mashriqi</th>
                 <th className="tabular-nums px-4 py-3 text-right">Maghribi</th>
                 <th className="tabular-nums px-4 py-3 text-right">Root M / M</th>
+                <th className="tabular-nums px-4 py-3 text-right">Qur'an</th>
                 <th className="px-4 py-3">Notes</th>
                 <th className="px-4 py-3" />
               </tr>
@@ -164,6 +168,9 @@ export function LexiconView({
                   <td className="tabular-nums px-4 py-2 text-right">{e.maghribi.toLocaleString()}</td>
                   <td className="tabular-nums px-4 py-2 text-right text-ink-400">
                     {e.rootMashriqi != null ? `${e.rootMashriqi} / ${e.rootMaghribi}` : '—'}
+                  </td>
+                  <td className="px-4 py-2 text-right">
+                    <QuranCountCell counts={quranCounts} entry={e} />
                   </td>
                   <td className="max-w-48 truncate px-4 py-2 text-ink-400">{e.notes}</td>
                   <td className="px-4 py-2">
@@ -210,6 +217,28 @@ export function LexiconView({
           }}
           onClose={() => setDeleting(null)}
         />
+      )}
+    </div>
+  )
+}
+
+/** Occurrences of the word (and its root) in the Quran, from the shipped dataset. */
+function QuranCountCell({ counts, entry }: { counts: QuranCounts | null; entry: LexiconEntry }) {
+  if (!counts) return <span className="text-ink-400">…</span>
+  const word = countWord(counts, entry.arabic)
+  const root = entry.root ? countRoot(counts, entry.root) : null
+  return (
+    <div className="tabular-nums leading-tight">
+      <span
+        className={word > 0 ? 'font-semibold text-gold-600 dark:text-gold-300' : 'text-ink-400'}
+        title="Exact word occurrences (diacritics ignored)"
+      >
+        {word > 0 ? `×${word.toLocaleString()}` : '—'}
+      </span>
+      {root !== null && root > 0 && (
+        <div className="text-xs text-ink-400" title="Occurrences of the root">
+          root ×{root.toLocaleString()}
+        </div>
       )}
     </div>
   )

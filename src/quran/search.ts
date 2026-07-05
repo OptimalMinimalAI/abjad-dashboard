@@ -21,7 +21,7 @@ interface IndexedToken {
   tokenIdx: number
 }
 
-const toSkeleton = (text: string) => normalize(text).map((l) => l.letter).join('')
+export const toSkeleton = (text: string) => normalize(text).map((l) => l.letter).join('')
 
 export class QuranSearch {
   private tokens: IndexedToken[] = []
