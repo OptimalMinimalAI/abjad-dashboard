@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Download, FileJson, Pencil, Search, Trash2, Upload, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, Download, FileJson, Pencil, Search, Trash2, Upload, X } from 'lucide-react'
 import { useLexicon } from '../../store/lexicon'
 import type { LexiconEntry } from '../../store/types'
 import { useQuranCounts } from '../../quran/useQuranCounts'
@@ -37,6 +37,7 @@ export function LexiconView({
   const [query, setQuery] = useState('')
   const [mashRange, setMashRange] = useState<Range>({ min: '', max: '' })
   const [maghRange, setMaghRange] = useState<Range>({ min: '', max: '' })
+  const [quranSort, setQuranSort] = useState<'none' | 'desc' | 'asc'>('none')
   const [editing, setEditing] = useState<LexiconEntry | null>(null)
   const [deleting, setDeleting] = useState<LexiconEntry | null>(null)
   const [importMsg, setImportMsg] = useState<string | null>(null)
@@ -44,7 +45,7 @@ export function LexiconView({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return entries.filter((e) => {
+    const result = entries.filter((e) => {
       if (filter?.ids && !filter.ids.includes(e.id)) return false
       if (q) {
         const haystack = `${e.arabic} ${e.translit ?? ''} ${e.root ?? ''} ${e.notes ?? ''}`.toLowerCase()
@@ -52,7 +53,12 @@ export function LexiconView({
       }
       return inRange(e.mashriqi, mashRange) && inRange(e.maghribi, maghRange)
     })
-  }, [entries, query, mashRange, maghRange, filter])
+    if (quranSort !== 'none' && quranCounts) {
+      const dir = quranSort === 'desc' ? -1 : 1
+      result.sort((a, b) => dir * (countWord(quranCounts, a.arabic) - countWord(quranCounts, b.arabic)))
+    }
+    return result
+  }, [entries, query, mashRange, maghRange, filter, quranSort, quranCounts])
 
   const handleImport = async (file: File) => {
     try {
@@ -149,7 +155,25 @@ export function LexiconView({
                 <th className="tabular-nums px-4 py-3 text-right">Mashriqi</th>
                 <th className="tabular-nums px-4 py-3 text-right">Maghribi</th>
                 <th className="tabular-nums px-4 py-3 text-right">Root M / M</th>
-                <th className="tabular-nums px-4 py-3 text-right">Qur'an</th>
+                <th className="tabular-nums px-4 py-3 text-right">
+                  <button
+                    onClick={() =>
+                      setQuranSort((s) => (s === 'none' ? 'desc' : s === 'desc' ? 'asc' : 'none'))
+                    }
+                    disabled={!quranCounts}
+                    className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink-800 disabled:cursor-default dark:hover:text-ink-100"
+                    title="Sort by Quran word frequency"
+                  >
+                    Qur'an
+                    {quranSort === 'desc' ? (
+                      <ArrowDown size={12} className="text-gold-600 dark:text-gold-300" />
+                    ) : quranSort === 'asc' ? (
+                      <ArrowUp size={12} className="text-gold-600 dark:text-gold-300" />
+                    ) : (
+                      <ArrowUpDown size={12} className="opacity-50" />
+                    )}
+                  </button>
+                </th>
                 <th className="px-4 py-3">Notes</th>
                 <th className="px-4 py-3" />
               </tr>
