@@ -1,0 +1,43 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource/amiri/400.css';
+@import '@fontsource/amiri/700.css';
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: 'Amiri', 'Traditional Arabic', serif;
+
+  /* Scholarly palette: ink surfaces, warm gold accent */
+  --color-ink-950: #0d0b14;
+  --color-ink-900: #14111f;
+  --color-ink-800: #1d1930;
+  --color-ink-700: #2a2542;
+  --color-ink-600: #3b3559;
+  --color-ink-400: #7d76a0;
+  --color-ink-300: #a29bc2;
+  --color-ink-200: #cfcadf;
+  --color-ink-100: #e9e6f2;
+
+  --color-gold-300: #e8c877;
+  --color-gold-400: #d9ab4e;
+  --color-gold-500: #c2913a;
+  --color-gold-600: #9c7228;
+
+  --color-parchment-50: #faf7f0;
+  --color-parchment-100: #f3eee1;
+  --color-parchment-200: #e7dfc9;
+}
+
+html {
+  font-family: var(--font-sans);
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

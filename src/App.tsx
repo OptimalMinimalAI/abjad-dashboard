@@ -1,0 +1,38 @@
+import { useState } from 'react'
+import { Layout, type Tab } from './components/Layout'
+import { CalculatorView } from './components/calculator/CalculatorView'
+import { LexiconView, type LexiconFilter } from './components/lexicon/LexiconView'
+import { ClustersView } from './components/clusters/ClustersView'
+import { CompareView } from './components/compare/CompareView'
+import { LexiconProvider } from './store/lexicon'
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>('calculator')
+  const [clusterFilter, setClusterFilter] = useState<LexiconFilter | null>(null)
+
+  return (
+    <LexiconProvider>
+      <Layout
+        tab={tab}
+        onTab={(t) => {
+          setTab(t)
+          if (t !== 'lexicon') setClusterFilter(null)
+        }}
+      >
+        {tab === 'calculator' && <CalculatorView />}
+        {tab === 'lexicon' && (
+          <LexiconView filter={clusterFilter} onClearFilter={() => setClusterFilter(null)} />
+        )}
+        {tab === 'clusters' && (
+          <ClustersView
+            onSelectCluster={(filter) => {
+              setClusterFilter(filter)
+              setTab('lexicon')
+            }}
+          />
+        )}
+        {tab === 'compare' && <CompareView />}
+      </Layout>
+    </LexiconProvider>
+  )
+}
