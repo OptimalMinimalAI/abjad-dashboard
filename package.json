@@ -1,13 +1,16 @@
 {
   "name": "abjad-dashboard",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "license": "GPL-3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "data": "node scripts/build-quran-data.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

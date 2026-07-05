@@ -4,6 +4,7 @@ import { CalculatorView } from './components/calculator/CalculatorView'
 import { LexiconView, type LexiconFilter } from './components/lexicon/LexiconView'
 import { ClustersView } from './components/clusters/ClustersView'
 import { CompareView } from './components/compare/CompareView'
+import { QuranView } from './components/quran/QuranView'
 import { LexiconProvider } from './store/lexicon'
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
           />
         )}
         {tab === 'compare' && <CompareView />}
+        {tab === 'quran' && <QuranView />}
       </Layout>
     </LexiconProvider>
   )

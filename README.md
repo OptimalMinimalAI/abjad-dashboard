@@ -1,32 +1,93 @@
-# React + TypeScript + Vite
+# Abjad Calculator & Metaphysical Concordance
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A client-only web app for researchers, scholars, and linguists studying the
+numerical resonance (Abjad/Gematria values) of Arabic text. Everything runs in
+the browser — no backend, no accounts; your lexicon lives in localStorage.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Real-time calculator** — computes both **Mashriqi** (Eastern) and
+  **Maghribi** (Western) abjad values simultaneously, with digital-root
+  reductions and a letter-by-letter breakdown showing every normalization rule
+  applied (harakat stripping, hamza seats, ة→ه, shadda counted once, …).
+- **Transliteration input** — type Latin script (`salaam`, `muHamad`, digraphs
+  `sh/th/dh/kh/gh`, emphatic capitals `S/D/T/Z/H`) and get an editable Arabic
+  conversion; the Arabic text is always the source of truth.
+- **Concordance lexicon** — save words with roots and notes; search, filter by
+  value ranges, edit, delete. Export/import as CSV (UTF-8 BOM, Excel-safe) or
+  lossless JSON. Imports always recompute values from the Arabic text.
+- **Metaphysical clusters** — automatically groups lexicon entries sharing a
+  value (word or root, either system, or frequency); click through to the
+  filtered lexicon.
+- **Comparative concordance** — side-by-side comparison of any two entries
+  with per-system deltas and shared-letter analysis.
+- **Quran search** — diacritic-insensitive exact/substring search over all
+  77,881 tokens of the Uthmani text, with **verse-level morphology**: each hit
+  shows its corpus root (with abjad values), lemma, and part of speech, plus
+  token and whole-verse values. One click saves a token to the lexicon with
+  its root auto-filled and sura:verse provenance.
 
-## React Compiler
+## Quick start
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev     # http://localhost:5173
+npm test        # engine + data unit tests (vitest)
+npm run build   # typecheck + production bundle
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The prebuilt Quran dataset (`public/quran-data.json`) is committed, so cloning
+and running requires no extra steps. To regenerate it from the vendored source
+files:
+
+```sh
+npm run data
+```
+
+## Architecture
+
+```
+src/engine/      pure calculation core: abjad tables (both systems), Arabic
+                 normalization, Latin→Arabic transliteration — fully unit-tested
+src/store/       localStorage-backed lexicon + CSV/JSON import/export
+src/quran/       Quran data loader and token search
+src/components/  React views (Calculator, Lexicon, Clusters, Compare, Quran)
+scripts/         data pipeline: aligns Tanzil text with corpus morphology
+data/vendor/     verbatim upstream source files (see Data & attribution)
+```
+
+Stack: React 19, Vite, TypeScript, Tailwind CSS v4, lucide-react, Vitest.
+Fonts (Amiri, Inter) are self-hosted via Fontsource.
+
+## Data & attribution
+
+This repository redistributes two scholarly datasets, **verbatim**, in
+`data/vendor/`:
+
+- **Quran text (Uthmani)** — from the [Tanzil Project](https://tanzil.net).
+  Copyright © Tanzil Project. The text is carried unmodified as required by
+  the Tanzil terms of use; displayed verses are never altered (normalization
+  happens only on transient search keys). Check
+  [tanzil.net/updates](https://tanzil.net/updates/) for text updates.
+- **Morphological annotation** (roots, lemmas, POS) — from the
+  [Quranic Arabic Corpus](https://corpus.quran.com) (Kais Dukes,
+  version 0.4), distributed under the GNU General Public License.
+
+`public/quran-data.json` is a machine-derived combination of the two, produced
+by `scripts/build-quran-data.mjs`, which validates token-level alignment
+(6,236 verses, 77,881 tokens) and fails on any mismatch.
+
+## Scholarly notes
+
+- **Mashriqi vs Maghribi**: the two historical letter orders differ in exactly
+  six letters — Mashriqi س60 ص90 ش300 ض800 ظ900 غ1000 vs Maghribi ص60 ض90
+  س300 ظ800 غ900 ش1000.
+- Normalization defaults: hamza carriers count as their seat letter
+  (أ/إ/آ/ٱ/ء→1, ؤ→6, ئ→10), ة counts as ه (5), ى as ي (10), doubled
+  (shadda) letters count once. Every applied rule is shown in the calculator's
+  breakdown so results are auditable.
+
+## License
+
+GPL-3.0 — see [LICENSE](LICENSE). The bundled datasets remain under their
+respective upstream terms noted above.

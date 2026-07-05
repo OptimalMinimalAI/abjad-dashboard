@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
-import { Calculator, Library, Network, GitCompareArrows } from 'lucide-react'
+import { BookOpen, Calculator, Library, Network, GitCompareArrows } from 'lucide-react'
 import { ThemeToggle } from './theme'
 
-export type Tab = 'calculator' | 'lexicon' | 'clusters' | 'compare'
+export type Tab = 'calculator' | 'lexicon' | 'clusters' | 'compare' | 'quran'
 
 const TABS: { id: Tab; label: string; icon: typeof Calculator }[] = [
   { id: 'calculator', label: 'Calculator', icon: Calculator },
   { id: 'lexicon', label: 'Lexicon', icon: Library },
   { id: 'clusters', label: 'Clusters', icon: Network },
   { id: 'compare', label: 'Compare', icon: GitCompareArrows },
+  { id: 'quran', label: 'Quran', icon: BookOpen },
 ]
 
 export function Layout({
