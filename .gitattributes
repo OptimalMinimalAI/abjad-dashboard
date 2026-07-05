@@ -1,0 +1,3 @@
+# Vendored upstream datasets are redistributed verbatim — never normalize.
+data/vendor/* -text
+public/quran-data.json -text
