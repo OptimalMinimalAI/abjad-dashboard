@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { BookOpen, Calculator, Library, Network, GitCompareArrows } from 'lucide-react'
+import { BookOpen, Calculator, HelpCircle, Library, Network, GitCompareArrows } from 'lucide-react'
 import { ThemeToggle } from './theme'
 
 export type Tab = 'calculator' | 'lexicon' | 'clusters' | 'compare' | 'quran'
@@ -15,10 +15,12 @@ const TABS: { id: Tab; label: string; icon: typeof Calculator }[] = [
 export function Layout({
   tab,
   onTab,
+  onHelp,
   children,
 }: {
   tab: Tab
   onTab: (t: Tab) => void
+  onHelp: () => void
   children: ReactNode
 }) {
   return (
@@ -50,7 +52,15 @@ export function Layout({
                 <span className="hidden sm:inline">{label}</span>
               </button>
             ))}
-            <div className="ml-2 border-l border-parchment-200 pl-2 dark:border-ink-700">
+            <div className="ml-2 flex items-center gap-1 border-l border-parchment-200 pl-2 dark:border-ink-700">
+              <button
+                onClick={onHelp}
+                className="rounded-lg p-2 text-ink-400 transition-colors hover:bg-parchment-200 hover:text-ink-800 dark:hover:bg-ink-700 dark:hover:text-gold-300"
+                aria-label="Help guide"
+                title="Guide"
+              >
+                <HelpCircle size={18} />
+              </button>
               <ThemeToggle />
             </div>
           </nav>

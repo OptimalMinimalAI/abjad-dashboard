@@ -6,7 +6,7 @@ import { useQuranCounts } from '../../quran/useQuranCounts'
 import { countRoot, countWord, type QuranCounts } from '../../quran/counts'
 import { fromCsv, toCsv } from '../../store/csv'
 import { downloadFile, fromJson, toJson } from '../../store/json'
-import { ArabicText } from '../shared'
+import { ArabicText, Modal } from '../shared'
 
 export interface LexiconFilter {
   /** Restrict to these entry ids (set by cluster cross-linking). */
@@ -372,26 +372,6 @@ function ConfirmDialog({
         </button>
       </div>
     </Modal>
-  )
-}
-
-function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-    >
-      <div
-        className="w-full max-w-md rounded-xl border border-parchment-200 bg-parchment-50 p-5 shadow-xl dark:border-ink-700 dark:bg-ink-900"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 className="mb-4 text-lg font-semibold">{title}</h2>
-        {children}
-      </div>
-    </div>
   )
 }
 

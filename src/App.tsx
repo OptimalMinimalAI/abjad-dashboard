@@ -5,11 +5,13 @@ import { LexiconView, type LexiconFilter } from './components/lexicon/LexiconVie
 import { ClustersView } from './components/clusters/ClustersView'
 import { CompareView } from './components/compare/CompareView'
 import { QuranView } from './components/quran/QuranView'
+import { HelpModal } from './components/help/HelpModal'
 import { LexiconProvider } from './store/lexicon'
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('calculator')
   const [clusterFilter, setClusterFilter] = useState<LexiconFilter | null>(null)
+  const [helpOpen, setHelpOpen] = useState(false)
 
   return (
     <LexiconProvider>
@@ -19,6 +21,7 @@ export default function App() {
           setTab(t)
           if (t !== 'lexicon') setClusterFilter(null)
         }}
+        onHelp={() => setHelpOpen(true)}
       >
         {tab === 'calculator' && <CalculatorView />}
         {tab === 'lexicon' && (
@@ -35,6 +38,7 @@ export default function App() {
         {tab === 'compare' && <CompareView />}
         {tab === 'quran' && <QuranView />}
       </Layout>
+      {helpOpen && <HelpModal onClose={() => setHelpOpen(false)} />}
     </LexiconProvider>
   )
 }

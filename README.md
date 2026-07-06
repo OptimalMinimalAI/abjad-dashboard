@@ -27,22 +27,38 @@ the browser — no backend, no accounts; your lexicon lives in localStorage.
   token and whole-verse values. One click saves a token to the lexicon with
   its root auto-filled and sura:verse provenance.
 
-## Quick start
+## Setup
+
+**Prerequisites:** [Node.js](https://nodejs.org) 18 or later (required by Vite
+8) and npm, which ships with Node.
 
 ```sh
+git clone <this-repo-url>
+cd abjad-dashboard
 npm install
-npm run dev     # http://localhost:5173
+npm run dev     # open the printed http://localhost:5173 URL
+```
+
+That's it — the Quran datasets (`public/quran-data.json`,
+`public/quran-en.json`) are committed to the repo, so the app runs immediately
+with no separate download step.
+
+Other commands you'll want:
+
+```sh
 npm test        # engine + data unit tests (vitest)
 npm run build   # typecheck + production bundle
+npm run data    # regenerate the Quran datasets from data/vendor/ sources
 ```
 
-The prebuilt Quran dataset (`public/quran-data.json`) is committed, so cloning
-and running requires no extra steps. To regenerate it from the vendored source
-files:
+`npm run data` is only needed if you modify the vendored source files under
+`data/vendor/`. It re-aligns the Tanzil text with the corpus morphology and
+word-by-word glosses and **fails loudly on any mismatch**, so a clean run
+means the data is consistent.
 
-```sh
-npm run data
-```
+**Troubleshooting:** if the Quran tab shows a "Failed to load Quran data"
+error, run `npm run data` and then hard-refresh the browser (the dataset is
+fetched once and cached).
 
 ## Architecture
 

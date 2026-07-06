@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Calculation } from '../engine/calculate'
 
 export function ValueCard({
@@ -81,5 +82,37 @@ export function ArabicText({ text, className = '' }: { text: string; className?:
     <span dir="rtl" className={`font-arabic ${className}`}>
       {text}
     </span>
+  )
+}
+
+export function Modal({
+  title,
+  children,
+  onClose,
+  wide = false,
+}: {
+  title: string
+  children: ReactNode
+  onClose: () => void
+  wide?: boolean
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <div
+        className={`w-full rounded-xl border border-parchment-200 bg-parchment-50 p-5 shadow-xl dark:border-ink-700 dark:bg-ink-900 ${
+          wide ? 'max-w-2xl max-h-[85vh] overflow-y-auto' : 'max-w-md'
+        }`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+        {children}
+      </div>
+    </div>
   )
 }
